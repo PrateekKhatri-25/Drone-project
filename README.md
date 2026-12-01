@@ -15,19 +15,6 @@ No build step, no dependencies, no external assets. Everything is in `drone-show
 - Responsive: rebuilds itself when the window is resized
 - Runs entirely in the browser; uploaded images are never sent anywhere
 
-## Quick start
-
-1. Download `drone-show.html`.
-2. Double-click it to open it in a modern browser (Chrome, Edge, Firefox, Safari).
-
-If you prefer a local server (the reference screenshots used `localhost`):
-
-```bash
-# from the folder containing drone-show.html
-python3 -m http.server 8767
-# then open http://localhost:8767/drone-show.html
-```
-
 ## How to use
 
 | Control | What it does |
@@ -53,24 +40,6 @@ python3 -m http.server 8767
 
 Drawing uses a 2D canvas with additive blending (`lighter`) to get the glow.
 
-## Customising
-
-Open `drone-show.html` and edit the values in the `<script>` section.
-
-| Setting | Where | Effect |
-| --- | --- | --- |
-| `MAXN` | top of the script | Maximum number of dots. Lower it for slower devices, raise it for more detail. |
-| `T_SPIN` | top of the script | Seconds before the sphere breaks apart into the image (default 8.6). |
-| `const a=t*1.25` | `sphere()` function | Sphere rotation speed. |
-| `tilt=.35` | `sphere()` function | Tilt of the sphere's axis. |
-| `R=Math.min(W,H)*.3` | `start()` function | Sphere size. |
-| `H*.82` | `prepare()` function | Vertical position of the name. |
-| `bw`, `bh` | `prepare()` function | Width and height of the area the image is fitted into. |
-| `l<38` | `build()` function | Brightness cutoff below which pixels are ignored. |
-| `[255,225,200]` | `frame()` function | Starting colour of the dots while they form the sphere. |
-| `--accent`, `--bg` | CSS `:root` | Colours of the control panel and page background. |
-| `value="YOUR NAME"` | name input in the HTML | Default name text. |
-
 ## Browser support
 
 Any recent browser with HTML5 canvas support. On very large screens or older phones, lower `MAXN` if the animation stutters.
@@ -81,13 +50,6 @@ Any recent browser with HTML5 canvas support. On very large screens or older pho
 - **The image is mostly empty.** The photo is very dark. Try a brighter image, or raise the cutoff value (`l<38`) in `build()`.
 - **The name looks too big or too small.** The text auto-fits to the screen width. Change the font size factor `H*.075` in `prepare()`.
 - **The animation is choppy.** Lower `MAXN`, for example to `2000`.
-
-## File structure
-
-```
-drone-show.html   the whole project: markup, styles and script
-README.md         this file
-```
 
 ## Licence
 
