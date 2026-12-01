@@ -17,22 +17,36 @@ background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:
 .panel label.chk{display:flex;gap:6px;align-items:center;color:var(--mute);font-size:13px}
 .panel input[type=file]{display:none}
 button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.tog{display:none}
+.row{display:contents}
+@media (max-width:640px){
+.panel{left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));max-width:none;padding:6px;gap:6px;font-size:14px}
+.panel.closed{right:auto}
+.tog{display:inline-block;flex:1 1 100%}
+.row{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%}
+.panel.closed .row{display:none}
+.panel input[type=text]{flex:1 1 100%;width:auto;min-width:0;font-size:16px}
+.panel .btn,.panel button{flex:1 1 auto;text-align:center}
+}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div class="panel">
+  <button class="tog" id="tog" aria-label="Show or hide controls">Controls</button>
+  <div class="row">
   <input id="name" type="text" value="YOUR NAME" maxlength="18" aria-label="Name shown below the image">
   <label class="btn ghost">Upload image<input id="file" type="file" accept="image/*"></label>
   <label class="chk"><input id="inv" type="checkbox"> Remove light background</label>
   <button id="go">Replay</button>
+  </div>
 </div>
 <script>
 (function(){
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const nameEl=document.getElementById('name'),fileEl=document.getElementById('file'),invEl=document.getElementById('inv');
 let W,H,dpr,bg,drones=[],t0=0,userImg=null,T_RISE=3.4,T_SPIN=8.6,T_MORPH=3.4;
-const MAXN=3600;
+let MAXN=3600;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 const easeOut=x=>1-Math.pow(1-x,3);
@@ -79,9 +93,9 @@ let imgC,txtC;
 function prepare(){
   imgC=document.createElement('canvas');imgC.width=W;imgC.height=H;
   const g=imgC.getContext('2d',{willReadFrequently:true});
-  const src=userImg||defImg,bw=W*.92,bh=H*.64;
+  const top=Math.min(64,H*.1),src=userImg||defImg,bw=W*.92,bh=H*.74-top;
   const sc=Math.min(bw/src.width,bh/src.height),w=src.width*sc,h=src.height*sc;
-  g.drawImage(src,(W-w)/2,H*.04+(bh-h)/2,w,h);
+  g.drawImage(src,(W-w)/2,top+(bh-h)/2,w,h);
   txtC=document.createElement('canvas');txtC.width=W;txtC.height=H;
   const t=txtC.getContext('2d',{willReadFrequently:true});
   const txt=(nameEl.value||'').trim().toUpperCase();
@@ -107,12 +121,13 @@ function build(s){
 }
 function start(){
   W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2);
+  MAXN=Math.round(Math.max(1600,Math.min(3600,W*H/150)));
   cv.width=W*dpr;cv.height=H*dpr;makeBg();prepare();
   let lo=2.5,hi=40,s=hi,pts;
   for(let k=0;k<12;k++){const m=(lo+hi)/2;if(build(m).length<=MAXN){hi=m;}else lo=m;}
   s=hi;pts=build(s);
   const N=pts.length;
-  const R=Math.min(W,H)*.3,cx=W/2,cy=H*.44,ga=Math.PI*(3-Math.sqrt(5));
+  const R=Math.min(W*.36,H*.3),cx=W/2,cy=H*.4,ga=Math.PI*(3-Math.sqrt(5));
   drones=pts.map((p,i)=>{
     const y=1-2*(i+.5)/N,rr=Math.sqrt(1-y*y),th=ga*i;
     return{tx:p.x,ty:p.y,col:p.c,txt:p.txt,
@@ -164,7 +179,7 @@ function frame(now){
   ctx.globalCompositeOperation='source-over';
   requestAnimationFrame(frame);
 }
-document.getElementById('go').onclick=start;
+document.getElementById('go').onclick=()=>{start();if(innerWidth<=640)panel.classList.add('closed');};
 nameEl.addEventListener('change',start);
 invEl.addEventListener('change',start);
 fileEl.addEventListener('change',e=>{
@@ -172,7 +187,14 @@ fileEl.addEventListener('change',e=>{
   const im=new Image();im.onload=()=>{userImg=im;start();};
   im.src=URL.createObjectURL(f);
 });
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(start,250);});
+let rz,lw=innerWidth,lh=innerHeight;
+addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{
+  const dw=Math.abs(innerWidth-lw),dh=Math.abs(innerHeight-lh)/lh;
+  if(dw>2||dh>.15){lw=innerWidth;lh=innerHeight;start();}
+},250);});
+const panel=document.querySelector('.panel'),tog=document.getElementById('tog');
+if(innerWidth<=640)panel.classList.add('closed');
+tog.onclick=()=>panel.classList.toggle('closed');
 start();requestAnimationFrame(frame);
 })();
 </script>
