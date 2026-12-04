@@ -1,56 +1,62 @@
-# Drone Show
+# Celestial Birthday & Drone Magic
 
-A single-file HTML animation that imitates a night-sky drone show. Glowing dots rise from the bottom of the screen, spin as a 3D sphere, then fly into place to draw an image, with a name spelled out in dots underneath.
+A single-file HTML interactive experience that opens with a **Celestial Birthday Symphony**—an audio-visual 3D particle observatory—and transforms into a **Night-Sky Drone Show** whenever you upload an image.
 
-No build step, no dependencies, no external assets. Everything is in `drone-show.html`.
+No build step, no external JavaScript libraries, and no server required. Everything runs directly in your browser inside a single HTML file.
 
 ## Features
 
-- Dots rise from the bottom, form a rotating sphere, then morph into an image and a name
-- Upload your own image, or use the built-in default portrait
-- Editable name shown below the image, drawn with the same dots
-- Image colours are kept in the final dot picture
-- Dot size and spacing adapt to the image, with a cap on the total number of dots to keep it smooth
-- Night sky background with a purple glow, stars and a city skyline
-- Responsive: rebuilds itself when the window is resized
-- Runs entirely in the browser; uploaded images are never sent anywhere
+- **Celestial Birthday Symphony (Default Mode):**
+  - Interactive 3D particle formations morphing between a sacred orbital sphere, a structured 3D crown, a crisp **"HAPPY BIRTHDAY"** light sculpture, and a spiral galaxy finale.
+  - Built-in polyphonic Web Audio synthesizer playing a celesta and warm string arrangement of *"Happy Birthday"*, plus interactive pentatonic chimes as you move or tap.
+  - Volumetric aurora ribbons, floating lanterns, silk cursor trails, and a hold-to-make-a-wish finale.
+- **Image-Driven Drone Show Mode:**
+  - Triggered immediately when you click **Upload Image to See Magic** and choose any photo or artwork.
+  - Up to `9,500` glowing drones rise from a city skyline, spin in a 3D Fibonacci sphere, and morph into a high-density, full-color dot-matrix recreation of your uploaded image.
+- **Privacy-First & Responsive:**
+  - Runs 100% locally in the browser; uploaded images are never uploaded to any server.
+  - Automatically adapts resolution, particle/drone counts, and layout across desktop and mobile viewports.
 
-## How to use
+## How to Use
 
-| Control | What it does |
-| --- | --- |
-| Name box | Text shown below the image. Press Enter or click away to restart the show with the new name. Maximum 18 characters. |
-| Upload image | Choose any image from your device. The show restarts with it. |
-| Remove light background | Turns on for photos with a white or light background, so the background is left empty and only the subject becomes dots. |
-| Replay | Restarts the animation from the beginning. |
+| Control | Mode | What it does |
+| --- | --- | --- |
+| **Tap the Star / Canvas** | Celestial Wish | Ignites the birthday symphony, triggers fireworks, and chimes interactively on touch or movement. |
+| **Hold Anywhere** | Celestial Wish | Charges the wish meter after the melody finishes to launch the spiral galaxy finale. |
+| **Sound / Replay Icons** (top-right) | Celestial Wish | Mutes/unmutes the Web Audio chimes and melody, or replays the symphony from the start. |
+| **Upload Image to See Magic** (top-left) | Both | Choose any image from your device to switch into Drone Show mode and form that image with drones. |
+| **Replay** (top-left) | Drone Show | Restarts the drone launch, sphere rotation, and image formation sequence. |
+| **Celestial Wish** (top-left) | Drone Show | Exits Drone Show mode and returns to the Celestial Birthday Symphony. |
 
-### Choosing a good image
+### Choosing a Good Image for the Drone Show
 
-- Works best with a subject on a dark or transparent background (PNG with transparency is ideal).
-- By default, very dark pixels are left empty. For a photo with a light background, tick **Remove light background**.
-- High-contrast images with a clear subject give the best result.
+- **Transparent PNGs or dark backgrounds** work best because dark pixels (`luminance < 24`) are left unlit so your subject stands out cleanly against the night sky.
+- **High-contrast portraits and bold graphics** produce the sharpest facial features and shading.
+- If your image has a bright white background and you want it omitted, set `const removeLight = true;` inside `buildDroneTargets(s)`.
 
-## How it works
+## How It Works
 
-1. **Targets.** The chosen image and the name are drawn onto hidden canvases and sampled on a grid. Each visible grid cell becomes one target dot, with the colour of the pixel under it. A binary search picks the grid spacing so the total stays at or under `MAXN` dots.
-2. **Rise.** Each dot starts below the screen at a random x position, with a random delay, and flies up to its place on the sphere.
-3. **Sphere.** Dots are placed on a sphere using a Fibonacci spiral, rotated around the vertical axis with a slight tilt and simple perspective. Dots closer to the viewer are bigger and brighter.
-4. **Morph.** At the moment the sphere freezes, dots and targets are both sorted by screen position and paired up, which keeps the flight paths from crossing too wildly. Each dot then eases to its target with a small random delay and sideways sway.
-5. **Hold.** The finished picture twinkles gently.
+### 1. Celestial Birthday Symphony
+- **3D Projection & Formations:** Particles are spring-simulated in 3D space with gentle curl-noise drift and projected onto a high-DPI 2D canvas.
+- **Synchronized Web Audio:** Uses the browser's `AudioContext` with a procedural stereo convolution reverb to schedule celesta notes, harp arpeggios, and string pads in sync with visual fireworks and sculpture morphs.
 
-Drawing uses a 2D canvas with additive blending (`lighter`) to get the glow.
+### 2. Drone Show Pipeline
+1. **Target Sampling (`prepareDroneImage` & `buildDroneTargets`):** The uploaded image is drawn onto an offscreen canvas and sampled on an adaptive grid. A binary search selects the tightest grid spacing `s` that keeps the drone count within `dMaxN` (`4,200` to `9,500` drones depending on screen size).
+2. **Launch & Sphere (`droneSphere`):** Drones launch from below the skyline with staggered delays onto a tilted, rotating 3D Fibonacci sphere.
+3. **Nearest-Neighbor Morph (`freezeDrones`):** When the sphere freezes at `T_SPIN`, active drones and image target coordinates are sorted spatially so flight paths untangle smoothly.
+4. **Hold & Twinkle (`renderDroneFrame`):** Once in position, drones switch to crisp `source-over` color rendering with a gentle twinkle so facial details and colors stay clear without blowing out to white.
 
-## Browser support
+## Browser Support
 
-Any recent browser with HTML5 canvas support. On very large screens or older phones, lower `MAXN` if the animation stutters.
+Works in all modern browsers with HTML5 Canvas and Web Audio API support (Chrome, Edge, Safari, Firefox, and mobile browsers).
 
 ## Troubleshooting
 
-- **The image shows as a solid rectangle of dots.** The photo has a light background. Tick **Remove light background**.
-- **The image is mostly empty.** The photo is very dark. Try a brighter image, or raise the cutoff value (`l<38`) in `build()`.
-- **The name looks too big or too small.** The text auto-fits to the screen width. Change the font size factor `H*.075` in `prepare()`.
-- **The animation is choppy.** Lower `MAXN`, for example to `2000`.
+- **No sound plays in Celestial mode:** Browsers require a user gesture before starting audio—tap the central star or anywhere on the canvas to unlock audio and start the symphony.
+- **The uploaded photo shows a rectangular frame around the subject:** The photo has a bright background. Use a PNG with a transparent/dark background, or change `const removeLight = false;` to `true` in `buildDroneTargets()`.
+- **The image looks too dark or sparse:** Very dark pixels (`l < 24`) are skipped by default. Lower `24` (e.g., to `10`) in `buildDroneTargets()` to include darker shadow tones.
+- **Animation feels slow on an older device:** Lower the upper bound `9500` in `dMaxN` inside `startDroneShow()` and `PARTICLE_COUNT` in the Celestial section.
 
-## Licence
+## License
 
-Use it, modify it and share it freely. If you publish it, a credit is appreciated but not required.
+Free to use, modify, and share for personal or celebratory projects.
